@@ -1,0 +1,57 @@
+using System;
+using System.Text.RegularExpressions;
+
+class Program
+{
+    unsafe static void Main()
+    {
+        string text = @"Ехал грека через реку, видит грека — в реке рак, сунул грека руку в реку, рак за руку грека — цап,";
+        Console.WriteLine("Текст: " + text);
+
+        int length = text.Length;
+        int wordCount = Regex.Matches(text, @"\b\w+\b").Count;
+
+        int* pLength = &length;
+        int* pWords = &wordCount;
+
+        Console.WriteLine("\nДо изменения:");
+        Console.WriteLine("Длина текста: " + length);
+        Console.WriteLine("Количество слов: " + wordCount);
+
+        text += " новое слово.";
+
+        *pLength = text.Length;
+        *pWords = Regex.Matches(text, @"\b\w+\b").Count;
+
+        Console.WriteLine("\nПосле изменения через указатели:");
+        Console.WriteLine("Длина текста: " + length);
+        Console.WriteLine("Количество слов: " + wordCount);
+
+        Console.WriteLine("\nАдреса переменных:");
+        Console.WriteLine("length: " + (ulong)pLength);
+        Console.WriteLine("wordCount: " + (ulong)pWords);
+
+        Console.WriteLine();
+        Regex greka = new Regex(@"грека");
+        Console.WriteLine("Слово Грека встречается: " + greka.Matches(text).Count);
+        Console.WriteLine();
+
+        Console.WriteLine("Слова начинающиеся с р:");
+        MatchCollection startR = Regex.Matches(text, @"\bр\w+");
+        foreach (Match m in startR)
+        {
+            Console.WriteLine(m.Value);
+        }
+
+        Console.WriteLine("\nСлова заканчивающиеся на реку:");
+        MatchCollection endReku = Regex.Matches(text, @"\w*реку\b");
+        foreach (Match m in endReku)
+        {
+            Console.WriteLine(m.Value);
+        }
+
+        string newText = Regex.Replace(text, "рак", "краб");
+        Console.WriteLine("\nИзмененный текст:");
+        Console.WriteLine(newText);
+    }
+}
